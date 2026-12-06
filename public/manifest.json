@@ -1,0 +1,15 @@
+{
+  "name": "Caderneta — fiado sem caderno",
+  "short_name": "Caderneta",
+  "description": "Anote o fiado, receba e cobre pelo WhatsApp. Funciona sem internet.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4ee",
+  "theme_color": "#0f7b4f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
