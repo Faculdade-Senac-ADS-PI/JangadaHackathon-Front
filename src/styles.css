@@ -195,6 +195,10 @@ dialog h2 { margin: 0; text-align: center; }
 .dia-detalhe .hora { color: var(--suave); font-variant-numeric: tabular-nums; }
 .dia-detalhe .v { font-weight: 700; font-variant-numeric: tabular-nums; }
 .v.avista { color: var(--azul); }
+.v.empilha { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.v.empilha s { color: var(--suave); font-weight: 400; font-size: 13px; }
+.v.empilha small { font-size: 15px; }
+.v.empilha small:not(.verde) { color: var(--laranja); }
 .mes-card strong { color: var(--verde-esc); }
 .aviso { background: var(--papel); border: 2px solid var(--laranja); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .aviso p { margin: 0; }

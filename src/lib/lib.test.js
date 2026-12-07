@@ -48,6 +48,22 @@ test('situacao abate pagamentos dos fiados mais antigos (FIFO)', () => {
   assert.equal(s.saldo, 500);
   assert.equal(s.desde, 20 * DIA);
   assert.equal(s.prazos[0].dias, 15);
+  assert.deepEqual(s.falta, { 1: 0, 2: 500 }); // fiado 1 quitado, fiado 2 intacto
+});
+
+test('pagamento parcial desconta do fiado e aparece na Agenda', () => {
+  const t = (dia, h = 10) => new Date(2026, 11, dia, h).getTime();
+  const d = base();
+  d.lancamentos = [
+    { id: 'f1', clienteId: 'c', tipo: 'fiado', valor: 10000, data: t(7, 9), atualizadoEm: 1 },
+    { id: 'f2', clienteId: 'c', tipo: 'fiado', valor: 300, data: t(7, 10), atualizadoEm: 1 },
+    { id: 'p1', clienteId: 'c', tipo: 'pagamento', valor: 5000, data: t(7, 11), atualizadoEm: 1 },
+  ];
+  assert.deepEqual(situacao(d, 'c').falta, { f1: 5000, f2: 300 });
+  const dia = resumoMes(d, 2026, 11).dias[0];
+  assert.equal(dia.fiado, 10300);
+  assert.equal(dia.faltaFiado, 5300);
+  assert.equal(dia.lancs.find((l) => l.id === 'f1').falta, 5000);
 });
 
 test('dados de exemplo: à vista não entra no saldo dos clientes', () => {

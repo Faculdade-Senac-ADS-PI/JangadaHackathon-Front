@@ -58,7 +58,14 @@ export default function TelaCliente({ dados, cliente, abrir, definirTelefone }) 
               <b>{fmtData(l.data)}</b> {l.tipo === 'fiado' ? 'Fiado' : 'Pagou'}
               {l.descricao && <><br /><span className="desc">{l.descricao}</span></>}
             </span>
-            <span className={'v ' + l.tipo}>{l.tipo === 'fiado' ? '+' : '−'} {fmt(l.valor)}</span>
+            {l.tipo === 'fiado' && s.falta[l.id] !== l.valor ? (
+              <span className="v fiado empilha">
+                <s>+ {fmt(l.valor)}</s>
+                {s.falta[l.id] === 0 ? <small className="verde">pago ✓</small> : <small>falta {fmt(s.falta[l.id])}</small>}
+              </span>
+            ) : (
+              <span className={'v ' + l.tipo}>{l.tipo === 'fiado' ? '+' : '−'} {fmt(l.valor)}</span>
+            )}
           </li>
         ))}
       </ul>

@@ -19,6 +19,27 @@ function rotuloDia(dia) {
 
 const hora = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
+/** Valor do lançamento; no fiado, mostra quanto ainda falta depois dos pagamentos. */
+function ValorLancamento({ l }) {
+  if (l.tipo === 'pagamento') return <span className="v pagamento">+{fmt(l.valor)}</span>;
+  if (l.tipo !== 'fiado' || l.falta === l.valor) return <span className={'v ' + l.tipo}>{fmt(l.valor)}</span>;
+  return (
+    <span className="v fiado empilha">
+      <s>{fmt(l.valor)}</s>
+      {l.falta === 0
+        ? <small className="verde">pago ✓</small>
+        : <small>falta {fmt(l.falta)}</small>}
+    </span>
+  );
+}
+
+/** Resumo do fiado do dia: valor anotado e quanto dele ainda falta receber. */
+function FiadoDoDia({ d }) {
+  if (d.faltaFiado === d.fiado) return <span className="laranja">fiado {fmt(d.fiado)}</span>;
+  if (d.faltaFiado === 0) return <span className="laranja">fiado {fmt(d.fiado)} <span className="verde">· pago ✓</span></span>;
+  return <span className="laranja">fiado {fmt(d.fiado)} · falta {fmt(d.faltaFiado)}</span>;
+}
+
 function DescricaoLancamento({ l, nomes }) {
   const quem = nomes.get(l.clienteId) ?? 'Cliente';
   if (l.tipo === 'avista') return <>À vista{l.descricao && <span className="desc"> · {l.descricao}</span>}</>;
@@ -84,11 +105,14 @@ export default function TelaAgenda({ dados }) {
               <button className="dia-item" onClick={() => setAberto(estaAberto ? null : d.dia)} aria-expanded={estaAberto}>
                 <span className="dia-topo">
                   <b>{rotuloDia(d.dia)}</b>
-                  <span>Vendeu <b>{fmt(d.vendido)}</b> {estaAberto ? '▴' : '▾'}</span>
+                  <span>
+                    {d.vendido > 0 ? <>Vendeu <b>{fmt(d.vendido)}</b></> : <>Entrou <b>{fmt(d.entrou)}</b></>}
+                    {' '}{estaAberto ? '▴' : '▾'}
+                  </span>
                 </span>
                 <span className="dia-partes">
                   {d.avista > 0 && <span>à vista {fmt(d.avista)}</span>}
-                  {d.fiado > 0 && <span className="laranja">fiado {fmt(d.fiado)}</span>}
+                  {d.fiado > 0 && <FiadoDoDia d={d} />}
                   {d.recebido > 0 && <span className="verde">recebeu {fmt(d.recebido)}</span>}
                 </span>
               </button>
@@ -98,7 +122,7 @@ export default function TelaAgenda({ dados }) {
                     <li key={l.id}>
                       <span className="hora">{hora(l.data)}</span>
                       <span className="o-que"><DescricaoLancamento l={l} nomes={nomes} /></span>
-                      <span className={'v ' + l.tipo}>{l.tipo === 'pagamento' ? '+' : ''}{fmt(l.valor)}</span>
+                      <ValorLancamento l={l} />
                     </li>
                   ))}
                 </ul>

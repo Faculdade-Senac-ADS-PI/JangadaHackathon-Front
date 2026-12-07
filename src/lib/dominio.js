@@ -25,11 +25,13 @@ export function situacao(d, clienteId) {
   const lancs = lancamentosAtivos(d).filter((l) => l.clienteId === clienteId).sort((a, b) => a.data - b.data);
   const abertos = [];
   const prazos = [];
+  const falta = {}; // id do fiado -> quanto ainda falta pagar dele
   let saldo = 0;
   for (const l of lancs) {
     if (l.tipo === 'fiado') {
       saldo += l.valor;
-      abertos.push({ data: l.data, resta: l.valor });
+      abertos.push({ id: l.id, data: l.data, resta: l.valor });
+      falta[l.id] = l.valor;
     } else {
       saldo -= l.valor;
       let pag = l.valor;
@@ -37,6 +39,7 @@ export function situacao(d, clienteId) {
         const f = abertos[0];
         const usa = Math.min(f.resta, pag);
         f.resta -= usa;
+        falta[f.id] = f.resta;
         pag -= usa;
         if (f.resta === 0) {
           prazos.push({ pagoEm: l.data, dias: (l.data - f.data) / DIA });
@@ -49,6 +52,7 @@ export function situacao(d, clienteId) {
     saldo,
     desde: abertos.length ? abertos[0].data : null,
     prazos,
+    falta,
     ultimo: lancs.length ? lancs[lancs.length - 1].data : 0,
     lancs,
   };
@@ -108,17 +112,25 @@ export function resumoMes(d, ano, mes) {
     return soma + Math.max(0, s.fiado - s.recebido);
   }, 0);
 
-  const prazos = clientesComSituacao(d).flatMap((c) => c.prazos).filter((p) => p.pagoEm >= ini && p.pagoEm < fim);
+  const situacoes = clientesComSituacao(d);
+  const prazos = situacoes.flatMap((c) => c.prazos).filter((p) => p.pagoEm >= ini && p.pagoEm < fim);
+  // quanto falta (hoje) de cada fiado, já descontando pagamentos parciais
+  const falta = Object.assign({}, ...situacoes.map((c) => c.falta));
 
   const porDia = new Map();
   for (const l of doMes) {
     const dia = inicioDia(l.data);
     if (!porDia.has(dia)) porDia.set(dia, []);
-    porDia.get(dia).push(l);
+    porDia.get(dia).push(l.tipo === 'fiado' ? { ...l, falta: falta[l.id] ?? l.valor } : l);
   }
   const dias = [...porDia.entries()]
     .sort((a, b) => b[0] - a[0])
-    .map(([dia, ls]) => ({ dia, ...totais(ls), lancs: ls.sort((a, b) => b.data - a.data) }));
+    .map(([dia, ls]) => ({
+      dia,
+      ...totais(ls),
+      faltaFiado: ls.reduce((s, l) => s + (l.tipo === 'fiado' ? l.falta : 0), 0),
+      lancs: ls.sort((a, b) => b.data - a.data),
+    }));
 
   return {
     ...t,
