@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { clientesComSituacao } from '../lib/dominio.js';
+import { clientesComSituacao, lancamentosAtivos, resumoDia } from '../lib/dominio.js';
 import { fmt, normal, diasDesde } from '../lib/formato.js';
 import { ir } from '../hooks/useRota.js';
 import ItemCliente from './ItemCliente.jsx';
@@ -7,6 +7,8 @@ import ItemCliente from './ItemCliente.jsx';
 export default function TelaInicio({ dados, abrir, carregarExemplo }) {
   const [busca, setBusca] = useState('');
   const lista = useMemo(() => clientesComSituacao(dados), [dados]);
+  const hoje = useMemo(() => resumoDia(dados), [dados]);
+  const temMovimento = lancamentosAtivos(dados).length > 0;
 
   const devedores = lista.filter((c) => c.saldo > 0);
   const total = devedores.reduce((s, c) => s + c.saldo, 0);
@@ -36,20 +38,30 @@ export default function TelaInicio({ dados, abrir, carregarExemplo }) {
       <div className="acoes-grandes">
         <button className="btn btn-fiado" onClick={() => abrir({ modo: 'fiado' })}>＋ Anotar fiado</button>
         <button className="btn btn-recebi" onClick={() => abrir({ modo: 'recebi' })}>✓ Recebi</button>
+        <button className="btn btn-avista" onClick={() => abrir({ modo: 'avista' })}>💵 Vendi à vista</button>
       </div>
 
-      {lista.length > 0 ? (
+      {temMovimento && (
+        <button className="hoje" onClick={() => ir('agenda')}>
+          <span>
+            <span className="rot">Hoje</span>
+            Vendeu <b>{fmt(hoje.vendido)}</b> · entrou <b>{fmt(hoje.entrou)}</b>
+          </span>
+          <span className="link">📅 Agenda ›</span>
+        </button>
+      )}
+
+      {lista.length > 0 && (
         <>
-          <div className="busca-linha">
-            <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Procurar cliente…" autoComplete="off" />
-            <button className="btn-link" onClick={() => ir('resumo')}>📊 Semana</button>
-          </div>
+          <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Procurar cliente…" autoComplete="off" />
           <ul className="lista">{filtrada.map((c) => <ItemCliente key={c.id} cliente={c} />)}</ul>
         </>
-      ) : (
+      )}
+
+      {!temMovimento && lista.length === 0 && (
         <div className="vazio">
-          <p>Nenhum fiado anotado ainda.</p>
-          <p>Toque em <b>＋ Anotar fiado</b> para começar.</p>
+          <p>Nada anotado ainda.</p>
+          <p>Toque em <b>＋ Anotar fiado</b> ou <b>💵 Vendi à vista</b> para começar.</p>
           <button className="btn-link" onClick={carregarExemplo}>Ver com dados de exemplo</button>
         </div>
       )}

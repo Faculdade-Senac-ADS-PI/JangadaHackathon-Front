@@ -4,7 +4,7 @@ import { parseValor } from './formato.js';
 import { interpretarFala } from './voz.js';
 import { comoChamar, telefoneWhats } from './whatsapp.js';
 import {
-  estadoVazio, situacao, resumoSemana, mesclar, registrosDesfazer, aplicarPatch, dadosExemplo, clientesComSituacao,
+  estadoVazio, situacao, resumoMes, resumoDia, atrasados, mesclar, registrosDesfazer, aplicarPatch, dadosExemplo, clientesComSituacao,
 } from './dominio.js';
 
 const DIA = 86400000;
@@ -50,14 +50,40 @@ test('situacao abate pagamentos dos fiados mais antigos (FIFO)', () => {
   assert.equal(s.prazos[0].dias, 15);
 });
 
-test('dados de exemplo e resumo batem', () => {
+test('dados de exemplo: à vista não entra no saldo dos clientes', () => {
   const agora = Date.now();
   const d = dadosExemplo(estadoVazio(), agora);
   const total = clientesComSituacao(d).filter((c) => c.saldo > 0).reduce((s, c) => s + c.saldo, 0);
   assert.equal(total, 12390);
-  const r = resumoSemana(d, agora);
-  assert.ok(r.taxaRecuperacao >= 0 && r.taxaRecuperacao <= 1);
-  assert.deepEqual(r.atrasados.map((c) => c.nome), ['Dona Maria', 'Tia Lúcia']);
+  assert.ok(d.lancamentos.some((l) => l.tipo === 'avista'));
+  assert.deepEqual(atrasados(d, agora).map((c) => c.nome), ['Dona Maria', 'Tia Lúcia']);
+});
+
+test('resumoMes soma à vista, fiado e recebido do mês e agrupa por dia', () => {
+  const t = (dia, h = 10) => new Date(2026, 11, dia, h).getTime(); // dezembro/2026
+  const d = base();
+  const L = (id, tipo, valor, data, clienteId = 'c') => ({ id, clienteId, tipo, valor, data, atualizadoEm: 1 });
+  d.lancamentos = [
+    L('nov', 'fiado', 4000, new Date(2026, 10, 20).getTime()), // novembro: em aberto antes do mês
+    L('a1', 'avista', 1000, t(3), ''),
+    L('a2', 'avista', 500, t(3, 15), ''),
+    L('f1', 'fiado', 2000, t(3, 11)),
+    L('p1', 'pagamento', 3000, t(5)),
+    { ...L('x', 'avista', 999, t(6), ''), removido: true }, // desfeito: não conta
+  ];
+  const r = resumoMes(d, 2026, 11);
+  assert.equal(r.avista, 1500);
+  assert.equal(r.fiado, 2000);
+  assert.equal(r.recebido, 3000);
+  assert.equal(r.vendido, 3500);
+  assert.equal(r.entrou, 4500);
+  assert.equal(r.aReceber, 3000);                 // 4000 + 2000 - 3000
+  assert.equal(r.taxaRecuperacao, 3000 / 6000);   // recebido ÷ (aberto antes + fiado do mês)
+  assert.deepEqual(r.dias.map((x) => new Date(x.dia).getDate()), [5, 3]); // dia 6 só tinha removido
+  assert.equal(r.dias[1].vendido, 3500);
+  assert.equal(r.dias[1].lancs.length, 3);
+  assert.equal(resumoMes(d, 2026, 10).fiado, 4000);
+  assert.equal(resumoDia(d, t(3, 20)).avista, 1500);
 });
 
 test('mesclar: vence a versão mais nova de cada registro', () => {

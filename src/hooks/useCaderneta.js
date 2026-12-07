@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as api from '../lib/api.js';
-import { capitaliza, novoId } from '../lib/formato.js';
+import { capitaliza, novoId, fmt } from '../lib/formato.js';
 import {
   estadoVazio, mesclar, alteradosDesde, registrosDesfazer, aplicarPatch,
   removerTudo, dadosExemplo, buscarClientePorNome,
@@ -110,7 +110,7 @@ export function useCaderneta() {
   const anotarFiado = ({ nome, valor, descricao }) => {
     const existente = buscarClientePorNome(ref.current, nome);
     const nomeFinal = existente ? existente.nome : capitaliza(nome);
-    alterar(`Anotado: ${(valor / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} para ${nomeFinal}`, (d, agora) => {
+    alterar(`Anotado: ${fmt(valor)} para ${nomeFinal}`, (d, agora) => {
       let clientes = d.clientes;
       let cliente = existente;
       if (!cliente) {
@@ -123,9 +123,16 @@ export function useCaderneta() {
   };
 
   const registrarPagamento = ({ cliente, valor }) => {
-    alterar(`Recebido ${(valor / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} de ${cliente.nome}`, (d, agora) => ({
+    alterar(`Recebido ${fmt(valor)} de ${cliente.nome}`, (d, agora) => ({
       ...d,
       lancamentos: [...d.lancamentos, { id: novoId(), clienteId: cliente.id, tipo: 'pagamento', valor, descricao: '', data: agora, atualizadoEm: agora }],
+    }));
+  };
+
+  const registrarAvista = ({ valor, descricao }) => {
+    alterar(`Venda à vista: ${fmt(valor)}`, (d, agora) => ({
+      ...d,
+      lancamentos: [...d.lancamentos, { id: novoId(), clienteId: '', tipo: 'avista', valor, descricao, data: agora, atualizadoEm: agora }],
     }));
   };
 
@@ -168,7 +175,7 @@ export function useCaderneta() {
 
   return {
     dados, sync, toast, fecharToast,
-    anotarFiado, registrarPagamento, definirTelefone, salvarConfig,
+    anotarFiado, registrarPagamento, registrarAvista, definirTelefone, salvarConfig,
     carregarExemplo, apagarTudo, restaurarBackup, usarCodigo, sincronizarAgora,
   };
 }

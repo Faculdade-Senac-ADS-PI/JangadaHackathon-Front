@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 
-/** Roteamento simples por hash: '', '#c/<id>', '#resumo', '#config'. Mantém o botão voltar do Android funcionando. */
+/** Roteamento simples por hash: '', '#c/<id>', '#agenda', '#config'. Mantém o botão voltar do Android funcionando. */
 function lerRota() {
   const h = window.location.hash.slice(1);
   if (h.startsWith('c/')) return { tela: 'cliente', id: h.slice(2) };
-  if (h === 'resumo' || h === 'config') return { tela: h };
+  if (h === 'agenda' || h === 'resumo') return { tela: 'agenda' };
+  if (h === 'config') return { tela: 'config' };
   return { tela: 'inicio' };
 }
 

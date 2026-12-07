@@ -56,26 +56,76 @@ export function situacao(d, clienteId) {
 
 export const clientesComSituacao = (d) => clientesAtivos(d).map((c) => ({ ...c, ...situacao(d, c.id) }));
 
-/** Indicadores dos últimos 7 dias (o "Resumo da semana"). */
-export function resumoSemana(d, agora = Date.now()) {
-  const desde = agora - 7 * DIA;
-  const lancs = lancamentosAtivos(d);
-  const semana = lancs.filter((l) => l.data >= desde);
-  const soma = (arr, tipo) => arr.filter((l) => l.tipo === tipo).reduce((s, l) => s + l.valor, 0);
-  const fiado = soma(semana, 'fiado');
-  const recebido = soma(semana, 'pagamento');
-  const antes = lancs.filter((l) => l.data < desde);
-  const abertoAntes = Math.max(0, soma(antes, 'fiado') - soma(antes, 'pagamento'));
-  const base = abertoAntes + fiado;
+// ---------- Totais (dia e mês) ----------
 
-  const lista = clientesComSituacao(d);
-  const prazos30 = lista.flatMap((c) => c.prazos).filter((p) => p.pagoEm >= agora - 30 * DIA);
+/** Meia-noite do dia de `t`, no fuso do aparelho. */
+export function inicioDia(t) {
+  const d = new Date(t);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+const diaSeguinte = (t) => { const d = new Date(t); d.setDate(d.getDate() + 1); return d.getTime(); };
+
+/** Soma lançamentos por tipo. vendido = à vista + fiado; entrou = dinheiro que entrou no caixa. */
+export function totais(lancs) {
+  const t = { avista: 0, fiado: 0, recebido: 0 };
+  for (const l of lancs) {
+    if (l.tipo === 'avista') t.avista += l.valor;
+    else if (l.tipo === 'fiado') t.fiado += l.valor;
+    else t.recebido += l.valor;
+  }
+  return { ...t, vendido: t.avista + t.fiado, entrou: t.avista + t.recebido };
+}
+
+export function resumoDia(d, agora = Date.now()) {
+  const ini = inicioDia(agora);
+  const fim = diaSeguinte(ini);
+  return totais(lancamentosAtivos(d).filter((l) => l.data >= ini && l.data < fim));
+}
+
+/** Clientes devendo há mais de 30 dias, do mais antigo para o mais novo. */
+export function atrasados(d, agora = Date.now()) {
+  return clientesComSituacao(d)
+    .filter((c) => c.saldo > 0 && agora - c.desde > 30 * DIA)
+    .sort((a, b) => a.desde - b.desde);
+}
+
+/** A "Agenda": totais do mês, indicadores e a lista de dias com movimento. mes: 0 = janeiro. */
+export function resumoMes(d, ano, mes) {
+  const ini = new Date(ano, mes, 1).getTime();
+  const fim = new Date(ano, mes + 1, 1).getTime();
+  const lancs = lancamentosAtivos(d);
+  const doMes = lancs.filter((l) => l.data >= ini && l.data < fim);
+  const t = totais(doMes);
+
+  // % recuperado: recebido no mês ÷ (o que já estava em aberto + fiado novo do mês)
+  const antes = totais(lancs.filter((l) => l.data < ini));
+  const base = Math.max(0, antes.fiado - antes.recebido) + t.fiado;
+
+  // quanto ficou a receber no fim do mês (ou agora, se for o mês atual)
+  const aReceber = clientesAtivos(d).reduce((soma, c) => {
+    const s = totais(lancs.filter((l) => l.clienteId === c.id && l.data < fim));
+    return soma + Math.max(0, s.fiado - s.recebido);
+  }, 0);
+
+  const prazos = clientesComSituacao(d).flatMap((c) => c.prazos).filter((p) => p.pagoEm >= ini && p.pagoEm < fim);
+
+  const porDia = new Map();
+  for (const l of doMes) {
+    const dia = inicioDia(l.data);
+    if (!porDia.has(dia)) porDia.set(dia, []);
+    porDia.get(dia).push(l);
+  }
+  const dias = [...porDia.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([dia, ls]) => ({ dia, ...totais(ls), lancs: ls.sort((a, b) => b.data - a.data) }));
+
   return {
-    fiado,
-    recebido,
-    taxaRecuperacao: base ? recebido / base : null,
-    diasMedios: prazos30.length ? prazos30.reduce((s, p) => s + p.dias, 0) / prazos30.length : null,
-    atrasados: lista.filter((c) => c.saldo > 0 && agora - c.desde > 30 * DIA).sort((a, b) => a.desde - b.desde),
+    ...t,
+    aReceber,
+    taxaRecuperacao: base ? t.recebido / base : null,
+    diasMedios: prazos.length ? prazos.reduce((s, p) => s + p.dias, 0) / prazos.length : null,
+    dias,
   };
 }
 
@@ -163,6 +213,13 @@ export function dadosExemplo(d, agora = Date.now()) {
     for (const [dias, tipo, valor, descricao = ''] of lancs) {
       lancamentos.push({ id: novoId(), clienteId: c.id, tipo, valor, descricao, data: agora - dias * DIA - 3600000, atualizadoEm: agora });
     }
+  }
+  for (const dias of [0, 0, 1, 1, 2, 3, 3, 5, 6, 6, 8, 9, 12, 13, 15, 19, 22, 26, 29, 33, 36, 40]) {
+    const valor = 800 + Math.round(((dias * 7919 + lancamentos.length * 104729) % 6200) / 50) * 50; // múltiplos de R$ 0,50
+    lancamentos.push({
+      id: novoId(), clienteId: '', tipo: 'avista', valor, descricao: '',
+      data: agora - dias * DIA - 7200000 - (lancamentos.length % 5) * 900000, atualizadoEm: agora,
+    });
   }
   return {
     ...base,

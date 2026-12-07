@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { buscarClientePorNome, clientesAtivos, clientesComSituacao, situacao } from '../lib/dominio.js';
-import { fmt, parseValor, valorParaCampo } from '../lib/formato.js';
+import { fmt, parseValor, valorParaCampo, capitaliza } from '../lib/formato.js';
 import { interpretarFala } from '../lib/voz.js';
 
 const Reconhecimento = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
-export default function ModalLancamento({ modo, cliente, dados, fechar, anotarFiado, registrarPagamento }) {
+const TITULOS = { fiado: 'Anotar fiado', recebi: 'Recebi pagamento', avista: 'Vendi à vista' };
+
+export default function ModalLancamento({ modo: modoInicial, cliente, dados, fechar, anotarFiado, registrarPagamento, registrarAvista }) {
+  const [modo, setModo] = useState(modoInicial);
   const fiado = modo === 'fiado';
+  const avista = modo === 'avista';
   const dialogo = useRef(null);
   const rec = useRef(null);
   const campoNome = useRef(null);
@@ -15,12 +19,13 @@ export default function ModalLancamento({ modo, cliente, dados, fechar, anotarFi
   const [valor, setValor] = useState('');
   const [descricao, setDescricao] = useState('');
   const [erro, setErro] = useState('');
+  const [semDivida, setSemDivida] = useState(null); // nome de quem não deve, para oferecer o fiado
   const [ouvindo, setOuvindo] = useState(false);
   const [statusVoz, setStatusVoz] = useState('');
 
   useEffect(() => {
     if (dialogo.current && !dialogo.current.open) dialogo.current.showModal();
-    (cliente ? campoValor : campoNome).current?.focus();
+    (cliente || avista ? campoValor : campoNome).current?.focus();
     return () => rec.current?.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -34,18 +39,29 @@ export default function ModalLancamento({ modo, cliente, dados, fechar, anotarFi
   const enviar = (e) => {
     e.preventDefault();
     const centavos = parseValor(valor);
-    if (!nome.trim()) return setErro('Coloque o nome do cliente.');
+    if (!avista && !nome.trim()) return setErro('Coloque o nome do cliente.');
     if (!(centavos > 0)) return setErro('Coloque um valor maior que zero.');
     if (centavos > 100_000_000) return setErro('Valor alto demais. Confira.');
-    if (fiado) {
+    if (avista) {
+      registrarAvista({ valor: centavos, descricao: descricao.trim() });
+    } else if (fiado) {
       anotarFiado({ nome: nome.trim(), valor: centavos, descricao: descricao.trim() });
     } else {
-      if (!clienteDigitado) return setErro('Esse cliente não está na caderneta.');
-      if (saldo <= 0) return setErro(`${clienteDigitado.nome} não está devendo.`);
+      if (!clienteDigitado || saldo <= 0) return setSemDivida(clienteDigitado ? clienteDigitado.nome : capitaliza(nome));
       if (centavos > saldo) return setErro(`É mais do que deve (${fmt(saldo)}).`);
       registrarPagamento({ cliente: clienteDigitado, valor: centavos });
     }
     dialogo.current?.close();
+  };
+
+  // "Recebi" de quem não deve: troca para "Anotar fiado" já com o nome, sem precisar digitar de novo
+  const irParaFiado = () => {
+    setModo('fiado');
+    setNome(semDivida);
+    setValor('');
+    setSemDivida(null);
+    setErro('');
+    setTimeout(() => campoValor.current?.focus(), 0);
   };
 
   const falar = () => {
@@ -76,7 +92,7 @@ export default function ModalLancamento({ modo, cliente, dados, fechar, anotarFi
   return (
     <dialog ref={dialogo} onClose={fechar}>
       <form className="form" onSubmit={enviar}>
-        <h2>{fiado ? 'Anotar fiado' : 'Recebi pagamento'}</h2>
+        <h2>{TITULOS[modo]}</h2>
 
         {fiado && Reconhecimento && (
           <button type="button" className={'btn btn-voz' + (ouvindo ? ' ouvindo' : '')} onClick={falar}>
@@ -85,13 +101,15 @@ export default function ModalLancamento({ modo, cliente, dados, fechar, anotarFi
         )}
         {statusVoz && <p className="sub centro" aria-live="polite">{statusVoz}</p>}
 
+        {!avista && (
         <label>Cliente
           <input
             list="dl-clientes" type="text" autoComplete="off" maxLength={50} placeholder="Nome ou apelido"
-            value={nome} onChange={(e) => { setNome(e.target.value); setErro(''); }} ref={campoNome}
+            value={nome} onChange={(e) => { setNome(e.target.value); setErro(''); setSemDivida(null); }} ref={campoNome}
           />
           <datalist id="dl-clientes">{opcoes.map((c) => <option key={c.id} value={c.nome} />)}</datalist>
         </label>
+        )}
 
         <label>Valor (R$)
           <input
@@ -109,16 +127,24 @@ export default function ModalLancamento({ modo, cliente, dados, fechar, anotarFi
           )}
         </div>
 
-        {fiado && (
-          <label>O que levou (opcional)
+        {(fiado || avista) && (
+          <label>{avista ? 'O que vendeu (opcional)' : 'O que levou (opcional)'}
             <input type="text" maxLength={80} placeholder="Pão, leite…" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
           </label>
         )}
 
-        <p className="erro" aria-live="assertive">{erro}</p>
+        {semDivida ? (
+          <div className="aviso" role="alert">
+            <p><b>{semDivida}</b> ainda não deve nada.</p>
+            <p className="sub">Para anotar uma compra, use o fiado.</p>
+            <button type="button" className="btn btn-fiado" onClick={irParaFiado}>＋ Anotar fiado para {semDivida}</button>
+          </div>
+        ) : (
+          <p className="erro" aria-live="assertive">{erro}</p>
+        )}
         <div className="acoes-modal">
           <button type="button" className="btn btn-claro" onClick={() => dialogo.current?.close()}>Cancelar</button>
-          <button type="submit" className={'btn ' + (fiado ? 'btn-fiado' : 'btn-recebi')}>{fiado ? 'Anotar' : 'Registrar'}</button>
+          <button type="submit" className={'btn ' + (avista ? 'btn-avista' : fiado ? 'btn-fiado' : 'btn-recebi')}>{fiado ? 'Anotar' : 'Registrar'}</button>
         </div>
       </form>
     </dialog>

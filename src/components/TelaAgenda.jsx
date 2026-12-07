@@ -1,0 +1,119 @@
+import { useMemo, useState } from 'react';
+import { resumoMes, atrasados, inicioDia } from '../lib/dominio.js';
+import { fmt, DIA } from '../lib/formato.js';
+import ItemCliente from './ItemCliente.jsx';
+
+const nomeMes = (ano, mes) => {
+  const t = new Date(ano, mes, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+function rotuloDia(dia) {
+  const hoje = inicioDia(Date.now());
+  const data = new Date(dia).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  if (dia === hoje) return `Hoje · ${data}`;
+  if (dia === inicioDia(hoje - DIA / 2)) return `Ontem · ${data}`;
+  const semana = new Date(dia).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+  return `${semana.charAt(0).toUpperCase() + semana.slice(1)} · ${data}`;
+}
+
+const hora = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+function DescricaoLancamento({ l, nomes }) {
+  const quem = nomes.get(l.clienteId) ?? 'Cliente';
+  if (l.tipo === 'avista') return <>À vista{l.descricao && <span className="desc"> · {l.descricao}</span>}</>;
+  if (l.tipo === 'fiado') return <>Fiado · <b>{quem}</b>{l.descricao && <span className="desc"> · {l.descricao}</span>}</>;
+  return <>Pagou · <b>{quem}</b></>;
+}
+
+export default function TelaAgenda({ dados }) {
+  const agora = new Date();
+  const [ref, setRef] = useState({ ano: agora.getFullYear(), mes: agora.getMonth() });
+  const [aberto, setAberto] = useState(null);
+
+  const r = useMemo(() => resumoMes(dados, ref.ano, ref.mes), [dados, ref]);
+  const lista30 = useMemo(() => atrasados(dados), [dados]);
+  const nomes = useMemo(() => new Map(dados.clientes.map((c) => [c.id, c.nome])), [dados]);
+  const mesAtual = ref.ano === agora.getFullYear() && ref.mes === agora.getMonth();
+
+  const mudarMes = (delta) => {
+    const d = new Date(ref.ano, ref.mes + delta, 1);
+    setRef({ ano: d.getFullYear(), mes: d.getMonth() });
+    setAberto(null);
+  };
+
+  return (
+    <section>
+      <div className="mes-nav">
+        <button className="icone-btn escuro" onClick={() => mudarMes(-1)} aria-label="Mês anterior">‹</button>
+        <h2>{nomeMes(ref.ano, ref.mes)}</h2>
+        <button className="icone-btn escuro" onClick={() => mudarMes(1)} disabled={mesAtual} aria-label="Próximo mês">›</button>
+      </div>
+
+      <div className="total-card mes-card">
+        <span className="rotulo">Vendeu no mês</span>
+        <strong>{fmt(r.vendido)}</strong>
+        <dl className="linhas-mes">
+          <div><dt>💵 À vista</dt><dd>{fmt(r.avista)}</dd></div>
+          <div><dt>📒 Fiado</dt><dd className="laranja">{fmt(r.fiado)}</dd></div>
+          <div><dt>✓ Recebido de fiado</dt><dd className="verde">{fmt(r.recebido)}</dd></div>
+          <div className="separa"><dt>Entrou no caixa</dt><dd>{fmt(r.entrou)}</dd></div>
+          <div><dt>{mesAtual ? 'A receber hoje' : 'Ficou a receber'}</dt><dd className="laranja">{fmt(r.aReceber)}</dd></div>
+        </dl>
+      </div>
+
+      <div className="grade-indicadores">
+        <div className="ind destaque">
+          <span>Fiado recuperado</span>
+          <strong>{r.taxaRecuperacao === null ? '—' : Math.round(r.taxaRecuperacao * 100) + '%'}</strong>
+          <small>do que estava em aberto no mês</small>
+        </div>
+        <div className="ind">
+          <span>Dias p/ receber (média)</span>
+          <strong>{r.diasMedios === null ? '—' : Math.round(r.diasMedios) + ' dias'}</strong>
+        </div>
+      </div>
+
+      <h2 className="secao">Dia a dia</h2>
+      {r.dias.length === 0 && <p className="sub centro">Nenhum movimento neste mês.</p>}
+      <ul className="lista dias">
+        {r.dias.map((d) => {
+          const estaAberto = aberto === d.dia;
+          return (
+            <li key={d.dia}>
+              <button className="dia-item" onClick={() => setAberto(estaAberto ? null : d.dia)} aria-expanded={estaAberto}>
+                <span className="dia-topo">
+                  <b>{rotuloDia(d.dia)}</b>
+                  <span>Vendeu <b>{fmt(d.vendido)}</b> {estaAberto ? '▴' : '▾'}</span>
+                </span>
+                <span className="dia-partes">
+                  {d.avista > 0 && <span>à vista {fmt(d.avista)}</span>}
+                  {d.fiado > 0 && <span className="laranja">fiado {fmt(d.fiado)}</span>}
+                  {d.recebido > 0 && <span className="verde">recebeu {fmt(d.recebido)}</span>}
+                </span>
+              </button>
+              {estaAberto && (
+                <ul className="dia-detalhe">
+                  {d.lancs.map((l) => (
+                    <li key={l.id}>
+                      <span className="hora">{hora(l.data)}</span>
+                      <span className="o-que"><DescricaoLancamento l={l} nomes={nomes} /></span>
+                      <span className={'v ' + l.tipo}>{l.tipo === 'pagamento' ? '+' : ''}{fmt(l.valor)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {mesAtual && lista30.length > 0 && (
+        <>
+          <h2 className="secao">Passou de 30 dias</h2>
+          <ul className="lista">{lista30.map((c) => <ItemCliente key={c.id} cliente={c} />)}</ul>
+        </>
+      )}
+    </section>
+  );
+}

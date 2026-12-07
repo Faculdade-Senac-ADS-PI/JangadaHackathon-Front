@@ -12,10 +12,12 @@ Backend: [backend-desafio-jangada-hackathon](https://github.com/Faculdade-Senac-
 ## Funcionalidades
 
 - **Anotar fiado** em 2 toques, ou falando: "Maria, 15 reais, pão e leite"
-- **Recebi**: pagamento parcial ou "Pagou tudo"
+- **Recebi**: pagamento parcial ou "Pagou tudo". Se a pessoa não deve nada, o app oferece anotar o fiado com o nome já preenchido
+- **Vendi à vista**: só o valor, sem cliente, para fechar o caixa do dia
 - **Cobrar no WhatsApp**: mensagem educada pronta, com saldo e chave Pix
 - **A receber** no topo e alerta para quem passou de 30 dias
-- **Resumo da semana**: % recuperado e dias médios para receber
+- **Linha "Hoje"**: quanto vendeu e quanto entrou no caixa no dia
+- **Agenda**: mês a mês e dia a dia (vendeu, à vista, fiado, recebido, entrou no caixa, a receber), com % do fiado recuperado e dias médios para receber
 - **Desfazer** depois de toda ação
 - Funciona **sem internet** (PWA) e sincroniza com o backend quando a conexão volta
 - Mesmo **código da loja** abre os dados em outro celular
@@ -59,7 +61,7 @@ $env:VITE_API_URL = "https://seu-backend.exemplo.com/api"; npm run build
 ```
 src/
   App.jsx               telas e navegação
-  components/           Início, Cliente, Resumo, Ajustes, modal de lançamento, toast
+  components/           Início, Cliente, Agenda, Ajustes, modal de lançamento, toast
   hooks/useCaderneta.js estado offline-first + sincronização com a API
   hooks/useRota.js      roteamento por hash
   lib/                  regras puras (cálculos, voz, WhatsApp, API) + testes

@@ -158,3 +158,44 @@ dialog h2 { margin: 0; text-align: center; }
 .sync-ok { color: var(--verde); }
 .sync-offline { color: var(--laranja); }
 .sync-sincronizando, .sync-parado { color: var(--suave); }
+
+/* ---------- À vista, Hoje e Agenda ---------- */
+.btn-avista { background: var(--azul); }
+.acoes-grandes .btn-avista { grid-column: 1 / -1; min-height: 56px; }
+.hoje {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+  background: var(--papel); border: 0; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px;
+  text-align: left; font-size: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.hoje .rot { color: var(--suave); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; display: block; }
+.hoje .link { color: var(--azul); font-weight: 700; white-space: nowrap; }
+.laranja { color: var(--laranja); }
+.verde { color: var(--verde); }
+
+.mes-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.mes-nav h2 { margin: 0; font-size: 20px; }
+.icone-btn.escuro { color: var(--texto); font-size: 32px; }
+.icone-btn.escuro:disabled { opacity: .25; }
+.mes-card { margin-bottom: 12px; }
+.linhas-mes { margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.linhas-mes div { display: flex; justify-content: space-between; gap: 12px; }
+.linhas-mes dt { color: var(--suave); }
+.linhas-mes dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.linhas-mes .separa { border-top: 1px solid var(--borda); padding-top: 6px; margin-top: 2px; }
+
+.dia-item {
+  width: 100%; text-align: left; background: var(--papel); border: 0; border-radius: 12px;
+  padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.dia-topo { display: flex; justify-content: space-between; gap: 8px; }
+.dia-partes { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--suave); }
+.dia-detalhe { list-style: none; margin: 4px 0 0; padding: 4px 16px; background: #fbfaf6; border-radius: 0 0 12px 12px; }
+.dia-detalhe li { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--borda); font-size: 15px; }
+.dia-detalhe li:last-child { border-bottom: 0; }
+.dia-detalhe .hora { color: var(--suave); font-variant-numeric: tabular-nums; }
+.dia-detalhe .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.v.avista { color: var(--azul); }
+.mes-card strong { color: var(--verde-esc); }
+.aviso { background: var(--papel); border: 2px solid var(--laranja); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.aviso p { margin: 0; }
+.aviso .btn { min-height: 52px; font-size: 17px; margin-top: 4px; }
