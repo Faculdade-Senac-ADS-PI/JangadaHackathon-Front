@@ -1,9 +1,9 @@
 // Service worker: deixa a Caderneta abrindo sem internet.
 // A API (/api) nunca é cacheada — os dados offline ficam no localStorage.
-const CACHE = 'caderneta-v2';
+const CACHE = 'caderneta-v5';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.json', '/icon.svg'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-32.png'])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

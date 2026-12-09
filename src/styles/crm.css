@@ -1,0 +1,102 @@
+/* ---------- Página de caderno: o "A receber" ----------
+   O momento da tela: uma folha de caderno com margem vermelha e linhas. O número é a tinta. */
+.total-card, .kpis .kpi:first-child {
+  --regua: color-mix(in srgb, var(--texto) 7%, transparent);
+  --margem: color-mix(in srgb, var(--deve) 40%, transparent);
+  padding: 24px 24px 24px 72px;
+  background-color: var(--cartao);
+  background-image:
+    linear-gradient(90deg, transparent 51px, var(--margem) 51px, var(--margem) 53px, transparent 53px),
+    repeating-linear-gradient(180deg, transparent 0 31px, var(--regua) 31px 32px);
+  background-position: 0 0, 0 15px;
+}
+.total-card { display: flex; flex-direction: column; gap: 4px; text-align: left; box-shadow: var(--sombra); }
+.total-card .rotulo, .kpi-rotulo { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; font-weight: 400; color: var(--texto2); }
+.total-card strong { font-family: var(--fonte-titulo); font-size: 48px; line-height: 56px; font-weight: 400; color: var(--t-deve); }
+.total-card.zerado strong { color: var(--t-acento); }
+.total-card .sub { color: var(--texto2); }
+.mes-card strong { color: var(--texto); }
+
+/* ---------- Números do topo ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.kpis .kpi:first-child { grid-column: 1 / -1; }
+.kpi { display: flex; flex-direction: column; gap: 4px; padding: 20px; box-shadow: none; animation: entra var(--t3) var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.kpi-rotulo .icone { color: var(--mudo); }
+.kpi strong { font-size: 32px; line-height: 40px; font-weight: 500; }
+.kpis .kpi:first-child strong { font-family: var(--fonte-titulo); font-size: 48px; line-height: 56px; font-weight: 400; color: var(--t-deve); }
+.kpi small { font-size: 14px; line-height: 20px; color: var(--mudo); }
+@media (min-width: 1280px) { .kpis { grid-template-columns: 2fr 1fr 1fr 1fr; } .kpis .kpi:first-child { grid-column: auto; } }
+
+/* ---------- Funil de cobrança ---------- */
+.funil-barra { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 4px; }
+.funil-barra span { min-width: 8px; background: var(--c); transform-origin: left; animation: cresce var(--t3) var(--ease) both; }
+.funil-lista { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.funil-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; text-align: left;
+  color: inherit; background: none; border: 1px solid transparent; border-radius: var(--raio-ctl);
+  transition: background-color var(--t1) var(--ease);
+}
+@media (hover: hover) { .funil-item:hover { background: var(--elevado); } }
+.funil-item.ativo { background: var(--elevado); border-color: var(--linha); }
+.amostra { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--c); }
+.funil-nome { flex: 1; display: flex; flex-direction: column; }
+.funil-nome small, .funil-num small { font-size: 13px; line-height: 16px; color: var(--mudo); }
+.funil-num { display: flex; flex-direction: column; align-items: flex-end; }
+.funil-num b { font-size: 17px; line-height: 24px; font-weight: 500; }
+
+/* ---------- Assistente ---------- */
+.assistente { display: flex; flex-direction: column; gap: 16px; margin: 24px 0; padding: 20px; box-shadow: none; }
+.assistente header { display: flex; align-items: center; gap: 8px; color: var(--texto2); }
+.assistente h2 { flex: 1; font-family: var(--fonte); font-size: 17px; line-height: 24px; font-weight: 500; color: var(--texto); }
+.assistente ol { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.assistente li { display: flex; align-items: flex-start; gap: 12px; padding-top: 12px; border-top: 1px solid var(--linha); }
+.assistente li:first-child { padding-top: 0; border-top: 0; }
+.assistente .quem { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.assistente .quem b { font-weight: 500; }
+.assistente .quem small { font-size: 14px; line-height: 20px; color: var(--texto2); }
+.assistente .risco { padding-top: 2px; font-size: 14px; }
+.assistente .resumo { margin: 0; font-size: 14px; line-height: 20px; color: var(--texto2); }
+
+/* ---------- Atividade ---------- */
+.linha-tempo { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.linha-tempo li { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.linha-tempo .marca { display: grid; place-items: center; width: 24px; flex: none; color: var(--mudo); }
+.linha-tempo .quem { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.linha-tempo .quem b { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.linha-tempo .quem small { font-size: 13px; line-height: 16px; color: var(--mudo); }
+
+/* ---------- Gráfico principal: vendas dos últimos dias ---------- */
+.grafico .barras { position: relative; display: flex; align-items: flex-end; gap: 8px; height: 216px; padding-top: 8px;
+  background-image: repeating-linear-gradient(180deg, var(--linha) 0 1px, transparent 1px 52px); background-position: 0 8px; }
+.barra-dia { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
+.barra-col {
+  width: 100%; height: calc(var(--h, 0) * (100% - 28px)); min-height: 2px;
+  background: color-mix(in srgb, var(--texto) 16%, transparent); border-radius: 4px 4px 0 0;
+  transform-origin: bottom; animation: sobe-barra var(--t3) var(--ease) both; animation-delay: calc(var(--i, 0) * 20ms);
+}
+.hoje-barra .barra-col { background: var(--acento); }
+.barra-dia small { height: 20px; font-family: var(--fonte-mono); font-size: 12px; line-height: 20px; color: var(--mudo); }
+.eixo { position: absolute; top: -4px; left: 0; margin: 0; padding-right: 8px; font-family: var(--fonte-mono); font-size: 12px; line-height: 16px; color: var(--mudo); background: var(--cartao); }
+
+/* ---------- Tabela de clientes ---------- */
+.barra-ferramentas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.barra-ferramentas input[type=search] { flex: 1 1 240px; }
+.tabela-rolagem { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: separate; border-spacing: 0; }
+.tabela th { padding: 8px 12px; font-size: 13px; line-height: 16px; font-weight: 500; text-align: left; color: var(--mudo); white-space: nowrap; border-bottom: 1px solid var(--linha-forte); }
+.tabela td { padding: 12px; vertical-align: middle; border-bottom: 1px solid var(--linha); }
+.tabela tbody tr { animation: entra var(--t3) var(--ease) both; animation-delay: calc(min(var(--i, 0), 5) * 40ms); transition: background-color var(--t1) var(--ease); }
+.tabela tbody tr:hover { background: var(--elevado); }
+.tabela .direita { text-align: right; }
+.valor-celula { font-weight: 500; white-space: nowrap; }
+.valor-celula.devendo { color: var(--t-deve); }
+.celula-cliente { display: flex; align-items: center; gap: 12px; padding: 0; text-align: left; background: none; border: 0; }
+.celula-cliente .info { display: flex; flex-direction: column; }
+.celula-cliente b { font-weight: 500; }
+.celula-cliente small { font-size: 13px; line-height: 16px; color: var(--mudo); }
+.celula-cliente:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.acoes-linha { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* resumo do mês na Agenda: folha lisa, sem a régua de caderno */
+.total-card.mes-card { padding: 20px; background-image: none; }
+.mes-card strong { color: var(--texto); }

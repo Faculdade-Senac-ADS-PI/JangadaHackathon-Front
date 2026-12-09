@@ -1,0 +1,82 @@
+/* Tokens do design.
+   Mundo: a caderneta de papel do balcão (capa dura, linhas de caderno, caneta esferográfica).
+   Assinatura: tinta de caneta. O que se deve fica em vermelho, o que foi pago em azul, e o fiado quitado aparece riscado.
+
+   Marca FIXA (igual nos dois temas): o azul de caneta (acento) e os tons de status (vermelho, verde, âmbar).
+   O tema só troca superfícies, texto e linhas.
+   Espaçamento sempre em múltiplos de 4. Pesos de fonte: 400 e 500. */
+:root {
+  /* ---- marca (fixa) ---- */
+  --acento: #2f4bd0;       /* ação, seleção e "hoje" */
+  --sobre-acento: #ffffff; /* texto sobre o acento (contraste 6:1) */
+  --deve: #d64545;         /* tinta vermelha: dívida */
+  --pago: #3aa76d;
+  --atencao: #e0a030;
+  --neutro-ponto: #9a9186;
+
+  /* ---- forma ---- */
+  --raio-tag: 6px;
+  --raio-filtro: 8px;
+  --raio-ctl: 10px;   /* botão, campo, linha */
+  --raio-cartao: 16px;
+  --raio-janela: 20px;
+
+  /* ---- tamanhos ---- */
+  --alvo: 48px;       /* altura de botão e campo (toque) */
+  --alvo-p: 40px;
+  --icone: 20px;
+
+  /* ---- movimento: uma curva, poucas durações ---- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t1: 150ms;  /* hover, toque */
+  --t2: 200ms;  /* menus, janela */
+  --t3: 320ms;  /* entrada de tela */
+
+  /* ---- tipografia ---- */
+  --fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-titulo: "Hedvig Letters Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --fonte-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+/* ---- tema claro: papel ---- */
+:root, :root[data-tema="claro"] {
+  color-scheme: light;
+  --fundo: #f7f4ee;
+  --lateral: #f1ede4;
+  --cartao: #fdfbf7;
+  --elevado: #efe9df;
+  --texto: #1f1b16;
+  --texto2: #5e554a;
+  --mudo: #7b7266;
+  --linha: rgba(31, 27, 22, 0.1);
+  --linha-forte: rgba(31, 27, 22, 0.22);
+  --sombra: 0 1px 2px rgba(31, 27, 22, 0.05);
+  --sombra-flutua: 0 8px 24px rgba(31, 27, 22, 0.08);
+  /* texto colorido sobre as superfícies (contraste AA) */
+  --t-deve: #b3261e;
+  --t-pago: #1b7a48;
+  --t-atencao: #8a5a00;
+  --t-acento: #2f4bd0;
+  --link-inverso: #c9d3ff;
+}
+
+/* ---- tema escuro ---- */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo: #161513;
+  --lateral: #12110f;
+  --cartao: #1c1a18;
+  --elevado: #262421;
+  --texto: #efe9de;
+  --texto2: #aaa398;
+  --mudo: #8a847a;
+  --linha: rgba(239, 233, 222, 0.1);
+  --linha-forte: rgba(239, 233, 222, 0.22);
+  --sombra: none;
+  --sombra-flutua: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --t-deve: #ff8f87;
+  --t-pago: #6fd49a;
+  --t-atencao: #f0c060;
+  --t-acento: #9fb0ff;
+  --link-inverso: #2f4bd0;
+}
