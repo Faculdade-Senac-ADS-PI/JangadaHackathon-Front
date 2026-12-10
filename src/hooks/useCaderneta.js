@@ -6,7 +6,7 @@ import { dadosExemplo } from '../lib/exemplo.js';
 
 const ATUALIZAR_A_CADA = 60000;
 
-const vazio = () => ({ codigo: null, config: { loja: '', pix: '' }, clientes: [], mes: mesVazio(), mesAnterior: mesVazio(), insights: null });
+const vazio = () => ({ codigo: null, config: { loja: '', pix: '' }, clientes: [], produtos: [], mes: mesVazio(), mesAnterior: mesVazio(), insights: null });
 
 /** Mês anterior ao de `agora`: { ano, mes } com mes de 1 a 12. */
 function doisMeses(agora = new Date()) {
@@ -48,14 +48,15 @@ export function useCaderneta() {
     if (!silencioso) setCarga((c) => (c === 'pronto' ? c : 'carregando'));
     try {
       const { atual, anterior } = doisMeses();
-      const [loja, clientes, mes, mesAnt, ins] = await Promise.all([
+      const [loja, clientes, mes, mesAnt, ins, produtos] = await Promise.all([
         api.lerLoja(), api.listarClientes(), api.resumoDoMes(atual.ano, atual.mes),
-        api.resumoDoMes(anterior.ano, anterior.mes), api.insights(),
+        api.resumoDoMes(anterior.ano, anterior.mes), api.insights(), api.listarProdutos(),
       ]);
       setDados({
         codigo: loja.codigo,
         config: { loja: loja.nome ?? '', pix: loja.pix ?? '' },
         clientes: clientes.map(adaptarCliente),
+        produtos,
         mes: adaptarMes(mes),
         mesAnterior: adaptarMes(mesAnt),
         insights: adaptarInsights(ins),
@@ -144,6 +145,34 @@ export function useCaderneta() {
     } catch (e) { avisar(e.message); }
   };
 
+  // ---------- Tabela de preços ----------
+  /** Cria (sem id) ou altera (com id) um produto. Erros sobem para o formulário mostrar. */
+  const salvarProduto = async ({ id, nome, variante, preco }) => {
+    if (id) await api.salvarProduto(id, { nome, variante, preco });
+    else await api.criarProduto({ nome, variante, preco });
+    await recarregar({ silencioso: true });
+    avisar(id ? 'Preço salvo' : `${nome} entrou na tabela`);
+  };
+
+  const apagarProduto = async (p) => {
+    try {
+      await api.apagarProduto(p.id);
+      await recarregar({ silencioso: true });
+      comDesfazer(`${p.nome} saiu da tabela`, () => api.criarProduto({ nome: p.nome, variante: p.variante, preco: p.preco }));
+    } catch (e) { avisar(e.message); }
+  };
+
+  /** Salva as linhas revisadas da planilha. Devolve { criados, atualizados }. */
+  const importarProdutos = async (itens) => {
+    const r = await api.importarProdutos(itens);
+    await recarregar({ silencioso: true });
+    const partes = [];
+    if (r.criados) partes.push(`${r.criados} ${r.criados === 1 ? 'produto novo' : 'produtos novos'}`);
+    if (r.atualizados) partes.push(`${r.atualizados} ${r.atualizados === 1 ? 'preço trocado' : 'preços trocados'}`);
+    avisar(partes.length ? `Tabela salva: ${partes.join(' e ')}` : 'A tabela já estava assim');
+    return r;
+  };
+
   /** Cria clientes e lançamentos de demonstração (os mesmos dados de exemplo de antes). */
   const carregarExemplo = async () => {
     try {
@@ -175,6 +204,7 @@ export function useCaderneta() {
     sessao, dados, carga, erro, toast, fecharToast,
     entrar, criarLoja, aceitarLoja, sair, recarregar,
     anotarFiado, registrarPagamento, registrarAvista, definirTelefone, salvarConfig, carregarExemplo,
+    salvarProduto, apagarProduto, importarProdutos,
     buscarExtrato, buscarMes,
   };
 }

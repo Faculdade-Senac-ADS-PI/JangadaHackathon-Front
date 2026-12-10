@@ -8,6 +8,7 @@ import TelaInicio from './components/TelaInicio.jsx';
 import TelaCliente from './components/TelaCliente.jsx';
 import TelaAgenda from './components/TelaAgenda.jsx';
 import TelaAjustes from './components/TelaAjustes.jsx';
+import TelaPrecos from './components/TelaPrecos.jsx';
 import ModalLancamento from './components/ModalLancamento.jsx';
 import Toast from './components/Toast.jsx';
 import BarraAbas from './components/BarraAbas.jsx';
@@ -47,7 +48,7 @@ export default function App() {
   }
 
   const cliente = rota.tela === 'cliente' ? dados.clientes.find((c) => c.id === rota.id) : null;
-  const titulos = { inicio: dados.config.loja || 'Caderneta', agenda: 'Agenda', config: 'Ajustes' };
+  const titulos = { inicio: dados.config.loja || 'Caderneta', agenda: 'Agenda', precos: 'Preços', config: 'Ajustes' };
   const titulo = rota.tela === 'cliente' ? (cliente?.nome ?? '') : titulos[rota.tela];
 
   const botaoVoltar = rota.tela === 'cliente' && (
@@ -71,6 +72,7 @@ export default function App() {
         ? <TelaCliente dados={dados} cliente={cliente} abrir={setModal} definirTelefone={cad.definirTelefone} buscarExtrato={cad.buscarExtrato} />
         : <p className="vazio">Cliente não encontrado. <button className="btn-link" onClick={() => ir('')}>Voltar ao início</button></p>)}
       {rota.tela === 'agenda' && <TelaAgenda dados={dados} buscarMes={cad.buscarMes} />}
+      {rota.tela === 'precos' && <TelaPrecos cad={cad} />}
       {rota.tela === 'config' && <TelaAjustes cad={cad} />}
     </>
   );

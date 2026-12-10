@@ -4,10 +4,11 @@ import BotaoTema from './BotaoTema.jsx';
 const ABAS = [
   { tela: 'inicio', rota: '', icone: 'casa', texto: 'Visão geral' },
   { tela: 'agenda', rota: 'agenda', icone: 'agenda', texto: 'Agenda' },
+  { tela: 'precos', rota: 'precos', icone: 'etiqueta', texto: 'Preços' },
   { tela: 'config', rota: 'config', icone: 'engrenagem', texto: 'Ajustes' },
 ];
 
-/** Menu lateral do computador: marca, três lugares e troca de tema. */
+/** Menu lateral do computador: marca, quatro lugares e troca de tema. */
 export default function BarraLateral({ atual, loja, tema }) {
   return (
     <aside className="lateral">

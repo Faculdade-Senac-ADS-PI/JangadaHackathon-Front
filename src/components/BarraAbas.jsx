@@ -1,9 +1,10 @@
 import Icone from './Icone.jsx';
 
-// Barra fixa de baixo: três lugares, cada um com ícone e palavra.
+// Barra fixa de baixo: quatro lugares, cada um com ícone e palavra.
 const ABAS = [
   { tela: 'inicio', rota: '', icone: 'casa', texto: 'Início' },
   { tela: 'agenda', rota: 'agenda', icone: 'agenda', texto: 'Agenda' },
+  { tela: 'precos', rota: 'precos', icone: 'etiqueta', texto: 'Preços' },
   { tela: 'config', rota: 'config', icone: 'engrenagem', texto: 'Ajustes' },
 ];
 

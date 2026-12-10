@@ -1,6 +1,7 @@
 // Ícones de traço fino (estilo Affinity). Sempre usados junto de uma palavra.
 const CAMINHOS = {
   mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>,
+  etiqueta: <><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="8.5" r="1.5" /></>,
   mais: <path d="M12 5v14M5 12h14" />,
   ok: <path d="M5 13l4 4L19 7" />,
   dinheiro: <><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></>,

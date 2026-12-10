@@ -122,5 +122,11 @@ export const criarLancamento = ({ tipo, valor, clienteId, descricao, data }) =>
   pedir('/lancamentos', { metodo: 'POST', corpo: { tipo, valor, clienteId, descricao, data } }).then(paraCamel);
 export const apagarLancamento = (id) => pedir(`/lancamentos/${id}`, { metodo: 'DELETE' });
 
+export const listarProdutos = () => pedir('/produtos').then(paraCamel);
+export const criarProduto = ({ nome, variante, preco }) => pedir('/produtos', { metodo: 'POST', corpo: { nome, variante, preco } }).then(paraCamel);
+export const salvarProduto = (id, { nome, variante, preco }) => pedir(`/produtos/${id}`, { metodo: 'PUT', corpo: { nome, variante, preco } }).then(paraCamel);
+export const apagarProduto = (id) => pedir(`/produtos/${id}`, { metodo: 'DELETE' });
+export const importarProdutos = (itens) => pedir('/produtos/importar', { metodo: 'POST', corpo: { itens } }).then(paraCamel);
+
 export const resumoDoMes = (ano, mes) => pedir(`/relatorios/mes?ano=${ano}&mes=${mes}`).then(paraCamel);
 export const insights = () => pedir('/assistente/insights').then(paraCamel);

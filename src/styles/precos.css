@@ -1,0 +1,55 @@
+/* ---------- Tabela de preços ---------- */
+.tela-precos { display: flex; flex-direction: column; gap: 16px; }
+.tela-precos > .sub { margin: 0; }
+.acoes-precos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lista-precos { margin: 0; }
+.grupo-preco {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 16px;
+  background: var(--cartao); border: 1px solid var(--linha); border-radius: 20px; box-shadow: var(--sombra-ctl);
+}
+.grupo-preco > strong { font-family: var(--fonte-titulo); font-size: 18px; line-height: 26px; }
+.linha-preco {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px;
+  font: inherit; color: var(--texto); text-align: left; background: none; border: 0;
+  border-top: 1px dashed var(--linha); cursor: pointer;
+}
+.linha-preco span { color: var(--texto2); }
+.linha-preco b { font-variant-numeric: tabular-nums; }
+.linha-preco:hover b { color: var(--t-acento); }
+
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-produto h2, .importar h2 { margin: 0; }
+.form-produto .sub, .importar .sub { margin: 0; }
+.btn-link.perigo { color: var(--t-deve); align-self: center; }
+.btn-link.centro { display: inline-flex; align-items: center; justify-content: center; gap: 6px; align-self: center; }
+
+.importar textarea {
+  width: 100%; padding: 12px 16px; font: 15px/22px var(--fonte-mono, monospace); color: var(--texto);
+  background: var(--fundo); border: 1px solid var(--linha-forte); border-radius: 16px; resize: vertical;
+}
+.revisao { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.revisao-linha { display: grid; grid-template-columns: 1.6fr 1fr 0.9fr 40px; gap: 6px; align-items: center; }
+.revisao-linha > * { min-width: 0; }
+.revisao-linha input { width: 100%; min-height: 40px !important; padding: 6px 10px !important; font-size: 15px; }
+.cabeca-rev { font-size: 12px; font-weight: 700; color: var(--mudo); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* produtos no lançamento */
+.itens-compra { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px dashed var(--linha-forte); border-radius: 18px; }
+.itens-compra > p { margin: 0; }
+.item-compra { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.item-compra .qtd { display: flex; align-items: center; gap: 4px; }
+.item-compra .qtd button {
+  width: 34px; height: 34px; font-weight: 800; color: var(--texto); background: var(--cartao);
+  border: 1px solid var(--linha-forte); border-radius: 12px;
+}
+.item-compra small { display: block; color: var(--texto2); }
+.escolha-variante { display: flex; flex-wrap: wrap; gap: 6px; }
+.escolha-variante button {
+  min-height: 36px; padding: 0 12px; font-weight: 600; color: var(--texto); background: var(--cartao);
+  border: 1px solid var(--t-acento); border-radius: 12px;
+}
+@media (max-width: 420px) {
+  .acoes-precos, .duas-colunas { grid-template-columns: 1fr; }
+  .revisao-linha { grid-template-columns: 1.4fr 0.8fr 0.9fr 32px; gap: 4px; }
+  .revisao-linha input { padding: 6px 8px !important; font-size: 14px; }
+}
