@@ -1,15 +1,15 @@
-import { fmt, fmtData, quandoTexto, diasDesde } from '../lib/formato.js';
+import { fmt, quandoTexto, diasDesde } from '../lib/formato.js';
 import { ir } from '../hooks/useRota.js';
 
-export default function ItemCliente({ cliente: c }) {
+export default function ItemCliente({ cliente: c, indice = 0 }) {
   const devendo = c.saldo > 0;
   const atrasado = devendo && diasDesde(c.desde) > 30;
-  const quando = devendo
-    ? `deve desde ${fmtData(c.desde)} · ${quandoTexto(c.desde)}`
-    : (c.ultimo ? `último movimento ${quandoTexto(c.ultimo)}` : 'sem movimento');
+  const dias = devendo ? diasDesde(c.desde) : 0;
+  const deve = dias <= 0 ? 'deve desde hoje' : dias === 1 ? 'deve desde ontem' : `deve há ${dias} dias`;
+  const quando = devendo ? deve : (c.ultimo ? `último movimento ${quandoTexto(c.ultimo)}` : 'sem movimento');
 
   return (
-    <li>
+    <li style={{ '--i': Math.min(indice, 10) }}>
       <button className="cliente-item" onClick={() => ir('c/' + c.id)}>
         <span className="avatar">{c.nome.charAt(0).toUpperCase()}</span>
         <span className="info">
@@ -18,7 +18,7 @@ export default function ItemCliente({ cliente: c }) {
         </span>
         {devendo
           ? <span className="valor devendo">{fmt(c.saldo)}</span>
-          : <span className="valor quitado">{c.saldo < 0 ? 'crédito ' + fmt(-c.saldo) : 'em dia'}</span>}
+          : <span className="valor quitado">{c.saldo < 0 ? 'ele tem ' + fmt(-c.saldo) : 'tudo pago'}</span>}
       </button>
     </li>
   );

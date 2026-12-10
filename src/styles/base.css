@@ -1,0 +1,60 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; background: var(--fundo); }
+body {
+  margin: 0;
+  padding-bottom: 104px;
+  min-height: 100vh;
+  font-family: var(--fonte);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--texto);
+  background: var(--fundo-gradiente);
+  background-attachment: fixed;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+h1, h2 { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; letter-spacing: -0.015em; }
+b, strong { font-weight: 600; }
+main { max-width: 560px; margin: 0 auto; padding: 16px; }
+:focus-visible { outline: 2px solid var(--azul-bebe-forte); outline-offset: 3px; }
+
+/* texto */
+.sub { color: var(--texto2); font-size: 15px; line-height: 20px; }
+.centro { text-align: center; }
+.vazio { padding: 32px 16px; text-align: center; color: var(--texto2); }
+.erro { margin: 0; min-height: 24px; font-weight: 500; color: var(--t-deve); }
+.laranja { color: var(--t-deve); }
+.verde { color: var(--t-acento); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* números: algarismos de largura fixa */
+.num, .valor-grande, .cliente-item .valor, .tabela .num, .linha-tempo .v, .linhas-mes dd, .historico .v, .dia-detalhe .v, .ind strong, .kpi strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ícones: traço limpo e amigável */
+.icone { width: var(--icone); height: var(--icone); flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* rótulo de seção */
+.secao {
+  display: flex; align-items: center; gap: 12px; margin: 32px 0 14px;
+  font-family: var(--fonte); font-size: 13px; line-height: 20px; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--mudo);
+}
+.secao::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--linha-forte), transparent); }
+
+/* ---------- Movimento ---------- */
+@keyframes entra { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gira { to { transform: rotate(360deg); } }
+@keyframes cresce { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes sobe-barra { from { transform: scaleY(0); } to { transform: none; } }
+
+main > section { animation: entra var(--t3) var(--ease) both; }
+.lista > li, .assistente li, .linha-tempo li { animation: entra var(--t3) var(--ease) both; animation-delay: calc(min(var(--i, 0), 5) * 40ms); }
+
+/* quem prefere menos movimento recebe tudo parado */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
