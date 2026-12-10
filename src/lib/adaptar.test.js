@@ -1,11 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { adaptarCliente, adaptarExtrato, adaptarMes } from './adaptar.js';
-import { paraCamel } from './api.js';
+import { paraCamel, motivoDe } from './api.js';
 
 test('paraCamel converte snake_case em objetos e listas aninhados', () => {
   const r = paraCamel({ cobrar_hoje: [{ cliente_id: 'a', dias_em_aberto: 3 }], resumo_mes: { a_receber: 10 } });
   assert.deepEqual(r, { cobrarHoje: [{ clienteId: 'a', diasEmAberto: 3 }], resumoMes: { aReceber: 10 } });
+});
+
+test('motivoDe: pega a primeira mensagem de validação que o backend devolve', () => {
+  assert.equal(motivoDe({ pin: ['O PIN deve ter de 4 a 6 números.'] }), 'O PIN deve ter de 4 a 6 números.');
+  assert.equal(motivoDe({ nome: ['Use no máximo 60 caracteres.'], pix: ['Outra'] }), 'Use no máximo 60 caracteres.');
+  assert.equal(motivoDe({ detail: 'texto solto' }), 'texto solto');
+  assert.equal(motivoDe(undefined), null);
+  assert.equal(motivoDe({}), null);
 });
 
 test('adaptarCliente: datas em ms, faixa calculada e valores nulos tratados', () => {

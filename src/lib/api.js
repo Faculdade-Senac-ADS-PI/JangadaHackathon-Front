@@ -42,8 +42,17 @@ export function paraCamel(x) {
   return x;
 }
 
+/** O backend explica o erro de validação em "detalhes" ({ campo: [mensagens] }): mostra a primeira mensagem. */
+export function motivoDe(detalhes) {
+  if (!detalhes || typeof detalhes !== 'object') return null;
+  const primeira = Object.values(detalhes).flat().find((m) => typeof m === 'string');
+  return primeira ?? null;
+}
+
 function erroDe(status, corpo) {
-  const e = new Error(corpo?.mensagem || (status === 0 ? 'Sem conexão com a internet.' : `Erro ${status}`));
+  // 400 sem corpo JSON não vem do app: o servidor recusou o pedido antes (ex.: cabeçalhos grandes demais)
+  const semCorpo = status === 400 && !corpo ? 'O servidor não aceitou o pedido. Tente limpar os cookies do site e recarregar.' : null;
+  const e = new Error(motivoDe(corpo?.detalhes) || corpo?.mensagem || semCorpo || (status === 0 ? 'Sem conexão com a internet.' : `Erro ${status}`));
   e.status = status;
   e.detalhes = corpo?.detalhes;
   return e;
