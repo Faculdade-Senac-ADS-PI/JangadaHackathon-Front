@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 const CHAVE = 'caderneta.tema';
-const COR_TOPO = { claro: '#f7f4ee', escuro: '#161513' };
+const COR_TOPO = { claro: '#e8f6ff', escuro: '#000000' };
 
 /** Tema salvo; se nunca escolheu, segue o do aparelho. */
 function inicial() {

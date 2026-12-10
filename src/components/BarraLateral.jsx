@@ -12,7 +12,7 @@ export default function BarraLateral({ atual, loja, tema }) {
   return (
     <aside className="lateral">
       <div className="lateral-marca">
-        <img src="/icon-192.png" alt="" width="44" height="44" />
+        <img src="/icon.svg" alt="" width="44" height="44" />
         <div>
           <strong>Caderneta</strong>
           <small>{loja || 'Fiado sem caderno'}</small>

@@ -48,7 +48,7 @@ export default function TelaEntrar({ cad, tema }) {
       <div className="entrar-tema"><BotaoTema tema={tema.tema} alternar={tema.alternar} /></div>
 
       <header className="entrar-topo">
-        <img src="/icon-192.png" alt="" width="64" height="64" />
+        <img src="/icon.svg" alt="" width="68" height="68" />
         <h1>Caderneta</h1>
         <p>O caderno de fiado no celular</p>
       </header>

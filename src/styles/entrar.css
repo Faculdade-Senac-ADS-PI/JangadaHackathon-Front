@@ -1,32 +1,73 @@
 /* Tela de entrada, estado vazio e carregamento */
-main.entrar { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 32px; max-width: 440px; min-height: 100vh; margin: 0 auto; padding: 24px 16px 48px; }
-.entrar-tema { position: absolute; top: 16px; right: 16px; }
-.entrar-topo { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-.entrar-topo img { margin-bottom: 12px; border-radius: 14px; }
-.entrar-topo h1 { font-family: var(--fonte-titulo); font-size: 40px; line-height: 44px; }
-.entrar-topo p { margin: 0; color: var(--texto2); }
+main.entrar {
+  position: relative; display: flex; flex-direction: column; justify-content: center; gap: 28px;
+  max-width: 460px; min-height: 100vh; margin: 0 auto; padding: 24px 16px 48px;
+}
+/* orbes decorativos Frutiger Aero no tema claro (AMOLED puro no escuro) */
+main.entrar::before, main.entrar::after {
+  content: ""; position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+}
+main.entrar::before {
+  top: -80px; right: -90px; width: 280px; height: 280px;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.85), rgba(137, 207, 240, 0.42) 60%, transparent 100%);
+}
+main.entrar::after {
+  bottom: -90px; left: -100px; width: 320px; height: 320px;
+  background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.7), rgba(137, 207, 240, 0.28) 65%, transparent 100%);
+}
+:root[data-tema="escuro"] main.entrar::before,
+:root[data-tema="escuro"] main.entrar::after { display: none; }
 
-.entrar-cartao { display: flex; flex-direction: column; gap: 16px; padding: 24px; background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio-cartao); box-shadow: var(--sombra); animation: entra var(--t3) var(--ease) both; }
-.entrar-cartao h2 { font-family: var(--fonte-titulo); font-size: 28px; line-height: 32px; text-align: center; }
+main.entrar > :not(.entrar-tema) { position: relative; z-index: 1; }
+body:has(main.entrar) { padding-bottom: 0; }
+
+.entrar-tema { position: absolute; top: 16px; right: 16px; z-index: 2; }
+.entrar-topo { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.entrar-topo img { margin-bottom: 10px; border-radius: 22px; box-shadow: var(--sombra-flutua); }
+.entrar-topo h1 { font-family: var(--fonte-titulo); font-size: 40px; line-height: 46px; font-weight: 800; }
+.entrar-topo p { margin: 0; color: var(--texto2); font-weight: 500; }
+
+.entrar-cartao {
+  display: flex; flex-direction: column; gap: 18px; padding: 28px;
+  background: var(--cartao); border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-janela); box-shadow: var(--sombra-flutua);
+  animation: entra var(--t3) var(--ease) both;
+}
+.entrar-cartao h2 { font-family: var(--fonte-titulo); font-size: 28px; line-height: 34px; font-weight: 800; text-align: center; }
 .entrar-cartao p { margin: 0; text-align: center; color: var(--texto2); }
 .entrar-cartao.pronta { align-items: center; }
 .entrar-cartao .btn { width: 100%; }
-.codigo.grande { padding: 8px 20px; font-size: 36px; line-height: 44px; letter-spacing: 0.2em; }
+.codigo.grande { padding: 10px 24px; font-size: 36px; line-height: 44px; letter-spacing: 0.2em; }
 
-/* abas "Já tenho" / "Criar nova" */
-.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--elevado); border-radius: var(--raio-ctl); }
-.abas button { min-height: 40px; font-weight: 500; color: var(--texto2); background: transparent; border: 0; border-radius: 8px; transition: background-color var(--t1) var(--ease), color var(--t1) var(--ease); }
-.abas button.ativa { color: var(--texto); background: var(--cartao); box-shadow: var(--sombra); }
+/* abas "Já tenho" / "Criar nova" (cápsula côncava + pílula clay ativa) */
+.abas {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+  background: var(--elevado); border: 1px solid var(--linha); border-radius: 999px;
+  box-shadow: var(--sombra-inset);
+}
+.abas button {
+  min-height: 42px; font-weight: 700; color: var(--texto2); background: transparent; border: 0; border-radius: 999px;
+  transition: background var(--t1) var(--ease), color var(--t1) var(--ease), box-shadow var(--t1) var(--ease);
+}
+.abas button.ativa {
+  color: var(--sobre-acento); background: var(--grad-btn-primario);
+  box-shadow: var(--sombra-btn-primario);
+}
 
 /* estado vazio */
 .vazio-central { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 460px; margin: 64px auto; padding: 0 16px; text-align: center; color: var(--texto2); }
-.vazio-central .icone-grande { display: grid; place-items: center; width: 56px; height: 56px; color: var(--texto2); background: var(--elevado); border-radius: 50%; }
-.vazio-central h2 { font-family: var(--fonte-titulo); font-size: 28px; line-height: 32px; color: var(--texto); }
+.vazio-central .icone-grande {
+  display: grid; place-items: center; width: 64px; height: 64px;
+  color: var(--t-acento); background: var(--grad-orbe);
+  border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 50%;
+  box-shadow: var(--sombra-ctl);
+}
+.vazio-central h2 { font-family: var(--fonte-titulo); font-size: 28px; line-height: 34px; font-weight: 800; color: var(--texto); }
 .vazio-central p { margin: 0; }
 .vazio-central .btn { margin-top: 8px; }
 
 /* carregando e erro de conexão */
 .centro-tela { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 100vh; padding: 24px; text-align: center; color: var(--texto2); }
-.centro-tela h2 { font-family: var(--fonte-titulo); font-size: 28px; line-height: 32px; color: var(--texto); }
+.centro-tela h2 { font-family: var(--fonte-titulo); font-size: 28px; line-height: 34px; font-weight: 800; color: var(--texto); }
 .centro-tela p { max-width: 360px; margin: 0; }
-.girando { width: 32px; height: 32px; border: 2px solid var(--linha-forte); border-top-color: var(--acento); border-radius: 50%; animation: gira 800ms linear infinite; }
+.girando { width: 38px; height: 38px; border: 3px solid var(--linha-forte); border-top-color: var(--azul-bebe-forte); border-radius: 50%; animation: gira 800ms linear infinite; }

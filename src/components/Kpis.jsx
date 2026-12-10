@@ -12,7 +12,7 @@ export default function Kpis({ k }) {
   return (
     <ul className="kpis" aria-label="Resumo">
       {itens.map((i, n) => (
-        <li key={i.rotulo} className="kpi" style={{ '--i': n }}>
+        <li key={i.rotulo} className={'kpi kpi-cor-' + i.cor} style={{ '--i': n }}>
           <span className="kpi-rotulo"><Icone nome={i.icone} />{i.rotulo}</span>
           <strong className="num">{i.valor}</strong>
           <small>{i.nota}</small>
